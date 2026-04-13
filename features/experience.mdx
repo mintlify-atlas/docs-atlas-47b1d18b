@@ -1,0 +1,199 @@
+---
+title: "Experience page — work history and roles"
+description: "Work history section walkthrough: each employer, role, technologies used, and how the Card component renders downloadable recommendation letters."
+---
+
+The experience page lists Juan José's professional history in reverse-chronological order. Each entry is rendered by the shared `Card` component and placed inside a CSS grid with the `parent` class, where each `box` child aligns to a column. Some entries include a downloadable recommendation letter, surfaced through the `Card` component's optional `document` and `download` props.
+
+## Card component
+
+The `Card` component (`src/components/Card.tsx`) accepts the following props for experience entries:
+
+```tsx
+interface CardProps {
+  title: string;       // Company name, ends with " | "
+  important: string;   // Role title, rendered with gradient styling
+  subtitle: string;    // Duration string; supports <strong> HTML tags
+  text: string;        // Body text; use "|salto de linea|" for paragraph breaks
+  document?: string;   // Label for the downloadable file (optional)
+  download?: string;   // Path to the PDF file (optional)
+}
+```
+
+When `document` and `download` are provided, the component renders a styled code-snippet block with a download button that opens the PDF in a new tab.
+
+```tsx
+{document && (
+  <div className="code-snippet">
+    <pre className="code-text">
+      <code>{document}</code>
+      <button className="copy-button" onClick={downloadFile}>
+        <SvgDocs />
+      </button>
+    </pre>
+  </div>
+)}
+```
+
+## Work entries
+
+<Steps>
+  <Step title="Lennken Group — Desarrollador Móvil Jr.">
+    **Duration:** August 17, 2021 – May 24, 2023 (1 year 10 months)
+
+    Juan José joined Lennken Group as a junior mobile developer and worked within an existing development team to modernise a mobile application for current iOS and Android devices.
+
+    **Key responsibilities:**
+    - Upgraded the existing system using **Ionic v5 and v6 with React**
+    - Built responsive and adaptive styles
+    - Consumed and integrated **API services**
+    - Created reusable UI components: cards, buttons, and inputs
+    - Implemented device-native features: camera, video recording, and calls
+    - Handled local queries for registered questionnaire data
+
+    **Recommendation letter:** Available as a downloadable PDF.
+
+    ```tsx
+    <Card
+      title="Lennken Group | "
+      important="Desarrollador Movil Jr."
+      subtitle="1 año 10 meses | del 17 de agosto del 2021 al 24 de mayo del 2023"
+      text="Junto con un equipo de desarrollo actualizamos un sistema ya existente
+      para los dispositivos actuales utilizando Ionic v5 y v6 - React agregando
+      diferentes funcionalidades y preparandolos para iOS y Android.
+      |salto de linea|
+      Principalmente me encargue de los estilos adaptables o responsive, la
+      utilizacion de servicios API, creacion de componentes como cards | buttons
+      | inputs, la creacion de funciones para diferentes acciones como tomar fotos
+      | videos | llamadas y del manejo de consultas locales de cuestionarios registrados."
+      document="Carta de recomendacion"
+      download="./documents/carta_de_recomendacion_lennkengroup.pdf"
+    />
+    ```
+  </Step>
+
+  <Step title="Momoxpam — Desarrollador Móvil">
+    **Duration:** April 2021 – July 2021 (4 months) — Freelance
+
+    A freelance engagement to build a real-time product inventory application for a pharmacy.
+
+    **Key responsibilities:**
+    - Built from scratch using **Ionic v5 with Angular** and **Firebase Firestore**
+    - Designed a product inventory system for pharmacy delivery and in-store consultation
+    - Implemented a **barcode scanner** for registering products individually or in bulk stacks
+    - Deployed on Android, iOS, and web (hosting and source code withheld per contract terms)
+
+    <Note>
+      No recommendation letter is attached to this entry. As a freelance contract, the hosting and source code remain with the client.
+    </Note>
+
+    ```tsx
+    <Card
+      title="Momoxpam | "
+      important="Desarrollador Movil"
+      subtitle="4 meses | de abril del 2021 a julio de 2021"
+      text="Este fue un proyecto freelance en el que cree una aplicacion para el control de productos en
+      timepo real utilizando Ionic v5 - Angular y firebase firestore.
+      |salto de linea|
+      El proyecto en general es para la venta a domicilio y consutla de producos almacenados en una
+      farmacia, se utiliza un sistema de escaner para registrar producto por producto o un contador
+      para agregarlos por stack, el sistema funcionando desde celulares Android, iOS y en paginas web
+      (De este no cuento con el hosting ni codigo por motivos de contrato)"
+    />
+    ```
+  </Step>
+
+  <Step title="Factory 1 Group — Programador Jr.">
+    **Duration:** June 2019 – February 2020 and November 2020 – January 6, 2021 (approximately 1 year total)
+
+    Juan José's first professional role, starting as a trainee and later rehired as a contracted junior programmer.
+
+    **Key responsibilities:**
+    - First exposure to professional web development with **PHP, HTML, CSS, MySQL, JavaScript, and AJAX**
+    - Built internal web pages for production and packaging management
+    - Created timekeeping (checador) and task administration pages
+    - Developed data querying, error reporting, and email notification features
+    - Learned relational database management: user roles, data types, and administration
+
+    **Recommendation letter:** Available as a downloadable PDF.
+
+    ```tsx
+    <Card
+      title="Factory 1 Group | "
+      important="Programador Jr."
+      subtitle="1 año | de junio del 2019 a febrero del 2020 y de noviembre del 2020 a 6 de enero 2021"
+      text="En esta empresa inicie mis practicas profecionales aprendiendo a implementar la
+      programacion funcional dando mis primeros pasos en PHP, HTML, CSS, MySQL, JavaScript y
+      AJAX siendo considerando como pasante y luego siendo contratado en un reingreso.
+      |salto de linea|
+      Principalmente cree paginas web para el manejo de produccion y empaquetado, checadores,
+      consulta de datos, reporte de errores o problemas, envio de correos y administracion de tareas.
+      |salto de linea|
+      De igual manera aprendi el manejo de bases de datos relacionales, el manejo de usuarios, tipos
+      de datos y administracion de los mismos"
+      document="Carta de recomendacion"
+      download="./documents/carta_de_recomendacion_factory.pdf"
+    />
+    ```
+  </Step>
+
+  <Step title="CECyTE — Programador Java">
+    **Duration:** 4 months
+
+    A state-level student competition project at CECyTE (Centro de Estudios Científicos y Tecnológicos del Estado), where Juan José took the developer role within a simulated company structure.
+
+    **Key responsibilities:**
+    - Built a school attendance checker system using **Java and NetBeans**
+    - Registered all students and teachers in the school database
+    - Automated roll-call inside classrooms
+    - Sent **SMS notifications** to parents confirming student attendance
+    - Marked absences for students not present on scheduled days
+
+    <Note>
+      This entry has no recommendation letter or downloadable document. It was a student competition project, not a commercial engagement.
+    </Note>
+
+    ```tsx
+    <Card
+      title="CECyTE  | "
+      important="Programador Java"
+      subtitle="4 meses"
+      text="Este fue el primer proyecto que hice de manera 'profecional' ya que fue para un concurso a nivel
+      estatal creando una empresa ficticia con diferentes puestos en ella, yo tomando el puesto de developer.
+      |salto de linea|
+      Principalmente utilizamos el sistema NetBeans para la creacion del proyecto el cual era un checador general
+      para todos los estudiantes y profesores de una escuela, el cual registraba a todos los usuarios dentro de la
+      escuela y dentro de los salones tomando lista de manera autonoma y mandando mensajes sms a los padres de los
+      alumnos que estan presentes para confirmar la seguridad de los mismos y marcando faltas a los que no asistian
+      el los dias marcados."
+    />
+    ```
+  </Step>
+</Steps>
+
+## Page layout
+
+The `Experience` component wraps all `Card` instances in a two-class grid structure:
+
+```tsx
+function Experience() {
+  return (
+    <div className="parent">
+      <div className="box">
+        <Card {/* Lennken Group */} />
+      </div>
+      <div className="box">
+        <Card {/* Momoxpam */} />
+      </div>
+      <div className="box">
+        <Card {/* Factory 1 Group */} />
+      </div>
+      <div className="box">
+        <Card {/* CECyTE */} />
+      </div>
+    </div>
+  );
+}
+```
+
+The `parent` class defines the grid container and `box` defines each column-spanning cell. The CSS for these classes lives in `src/App.css`.

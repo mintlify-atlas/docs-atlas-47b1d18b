@@ -1,0 +1,126 @@
+---
+title: "Client-Side Routing with react-router-dom v6"
+description: "How react-router-dom v6 is configured in Juan José's Portfolio: all route definitions, nested routes, and the 404 catch-all — with real JSX from App.tsx."
+---
+
+The portfolio uses **react-router-dom v6.14** for all client-side navigation. There are no server-rendered pages; every URL is handled in the browser by the React tree. The entry point `src/main.tsx` wraps the entire application in a `<BrowserRouter>`, enabling the HTML5 History API so URLs look like regular paths without hash fragments.
+
+```tsx
+// src/main.tsx
+import { BrowserRouter } from 'react-router-dom'
+import ReactDOM from 'react-dom/client'
+import App from './App.tsx'
+import './index.css'
+
+ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>,
+)
+```
+
+## Route definitions
+
+All routes are declared inside the root `App` component in `src/App.tsx` using the `<Routes>` and `<Route>` components from react-router-dom v6. The router is file-free — every page component (`Home`, `Experience`, `Educacion`, `Code`, `CodeDetails`) is defined as a plain function in the same file.
+
+```tsx
+// src/App.tsx — Routes block
+<Routes>
+  <Route path="/" element={<Home />} />
+  <Route path="/experience" element={<Experience />} />
+  <Route path="/educacion" element={<Educacion />} />
+  <Route path='/test' element={<Test />} />
+  <Route path="/code/" element={<Code />} >
+    <Route path="detailsPwa" element={<CodeDetails />} />
+  </Route>
+  <Route path='*' element={
+    <main>
+      <div className="container-main">
+        <h2 className='mi'>Oh vaya. ¡Lo has roto!</h2>
+        <div className="box-present">
+          <img className='box' src="https://midu.dev/images/this-is-fine-404.gif" alt="404" />
+        </div>
+      </div>
+    </main>
+  } />
+</Routes>
+```
+
+## Route reference
+
+<CardGroup cols={2}>
+  <Card title="/ — Home" icon="house">
+    Renders the `Home` component: a CSS grid layout (`parent-grid`) presenting
+    the personal introduction, age counter, experience counter, email and CV
+    download links, a Spotify player widget, a technology stack section, and a
+    hobbies section.
+  </Card>
+  <Card title="/experience — Experience" icon="briefcase">
+    Renders the `Experience` component: a flex-wrap column of `Card` components,
+    one per job (Lennken Group, Momoxpam, Factory 1 Group, CECyTE). Cards with
+    recommendation letters include the `document` and `download` props.
+  </Card>
+  <Card title="/educacion — Education" icon="graduation-cap">
+    Renders the `Educacion` component: a similar flex layout of `Card`
+    components listing formal education (UTEL university, SoloLearn PHP course,
+    CECyTE technical degree).
+  </Card>
+  <Card title="/code — Code (with nested route)" icon="code">
+    Renders the `Code` component. This route is a parent route with a nested
+    child route at `/code/detailsPwa` that renders `CodeDetails`. Both
+    components are currently empty placeholders pending future content.
+  </Card>
+</CardGroup>
+
+## Nested route — /code/detailsPwa
+
+React Router v6 supports nested routes by declaring a `<Route>` inside another `<Route>`. The child route's `path` is relative to the parent, so `detailsPwa` resolves to the full URL `/code/detailsPwa`.
+
+```tsx
+<Route path="/code/" element={<Code />} >
+  <Route path="detailsPwa" element={<CodeDetails />} />
+</Route>
+```
+
+<Info>
+  For the `CodeDetails` component to render, `Code` must include an
+  `<Outlet />` from react-router-dom at the position where the nested content
+  should appear. The current `Code` implementation is a placeholder and does
+  not yet include `<Outlet />`.
+</Info>
+
+## 404 catch-all
+
+The wildcard route `path='*'` matches any URL that does not correspond to a defined path. It renders an inline JSX element rather than a named component — a heading reading *"Oh vaya. ¡Lo has roto!"* and an animated "this is fine" GIF sourced from midu.dev.
+
+```tsx
+<Route path='*' element={
+  <main>
+    <div className="container-main">
+      <h2 className='mi'>Oh vaya. ¡Lo has roto!</h2>
+      <div className="box-present">
+        <img className='box' src="https://midu.dev/images/this-is-fine-404.gif" alt="404" />
+      </div>
+    </div>
+  </main>
+} />
+```
+
+## Navigation links in Nav
+
+The `Nav` component uses react-router-dom's `<Link>` for internal navigation, preventing full page reloads. External links (social profiles, email, file downloads) use plain `<a>` tags with `target="_blank"`.
+
+| Element             | Component   | Target              |
+| ------------------- | ----------- | ------------------- |
+| Home icon           | `<Link>`    | `/`                 |
+| Experiencia         | `<Link>`    | `/experience`       |
+| Educacion           | `<Link>`    | `/educacion`        |
+| Code                | `<Link>`    | `/code`             |
+| Discord, GitHub, LinkedIn | `<a>` | External URLs (new tab) |
+
+<Note>
+  Firebase Hosting is configured with a rewrite rule that redirects all
+  unmatched paths to `index.html`. This is what makes deep-linking to routes
+  like `/experience` work after a hard refresh — the server always returns the
+  SPA shell and lets the client-side router take over.
+</Note>

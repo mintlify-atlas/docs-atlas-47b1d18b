@@ -1,0 +1,213 @@
+---
+title: "Home page — layout and content overview"
+description: "A breakdown of the home page CSS grid, each grid box's purpose, the full tech stack, hobbies section, and interactive widgets like the Spotify player."
+---
+
+The home page is the entry point of Juan José's portfolio and is built entirely around a CSS grid named `parent-grid`. Rather than a traditional top-to-bottom layout, the design divides the viewport into ten named grid boxes, each responsible for a distinct piece of content — from a personal introduction to a live Spotify widget. This page documents every box and its content.
+
+## Grid layout overview
+
+The root element of the `Home` component is a `<div className="parent-grid">`. Ten child boxes (`grid-box1` through `grid-box10`) are positioned inside it, each mapped to a specific visual slot.
+
+```tsx
+<div className="parent-grid">
+  <div className="grid-box1">…</div>
+  <div className="grid-box2">…</div>
+  {/* … */}
+  <div className="grid-box10" />
+</div>
+```
+
+## Grid boxes
+
+<AccordionGroup>
+  <Accordion title="grid-box1 — Introduction">
+    Contains the primary heading and presentation paragraph.
+
+    ```tsx
+    <h1 className="mi">Hola! 👋 Soy Juan José</h1>
+    <p className="prensentacion">
+      <strong>Tecnico Programador</strong> con experiencia en diversas areas, me
+      especializo en el desarrollo <strong>front-end</strong> aunque tambien
+      conozco tecnologias <strong>back-end</strong> por lo que puedo abarcar
+      puestos <strong>full-stack</strong> sin mucha complicacion.
+    </p>
+    ```
+
+    This box presents Juan José's professional identity: a Technical Programmer specialising in front-end with full-stack capability.
+  </Accordion>
+
+  <Accordion title="grid-box2 — Age counter">
+    Displays the current age as a static counter widget.
+
+    ```tsx
+    EDAD
+    <div className="date-counter">
+      <div className="number">20</div>
+      <strong>AÑOS</strong>
+    </div>
+    ```
+
+    The label "EDAD" (age) sits above the numeric value `20` followed by "AÑOS" (years).
+  </Accordion>
+
+  <Accordion title="grid-box3 — Email link">
+    A single clickable icon that opens the user's email client.
+
+    ```tsx
+    <a href="mailto:juanerpgr@gmail.com" target="_blank">
+      <SvgMail className="fill-icon" />
+    </a>
+    ```
+
+    Clicking the mail SVG icon opens a new compose window addressed to `juanerpgr@gmail.com`.
+  </Accordion>
+
+  <Accordion title="grid-box4 — Personal description">
+    A short paragraph describing Juan José's approach to projects.
+
+    ```tsx
+    <p className="preferencias">
+      Me gusta mucho el desarrollo de <strong>nuevos proyecto</strong> desde la
+      creacion del <strong>concepto</strong> y la planificacion del
+      <strong> funcionamiento</strong>
+    </p>
+    ```
+
+    This box communicates that he enjoys building new projects from the initial concept through to functional planning.
+  </Accordion>
+
+  <Accordion title="grid-box5 — Experience counter">
+    Mirrors the age counter but tracks years of professional experience.
+
+    ```tsx
+    EXPERIENCIA
+    <div className="date-counter">
+      <div className="number">4</div>
+      <strong>AÑOS</strong>
+    </div>
+    ```
+
+    The label "EXPERIENCIA" (experience) sits above `4` followed by "AÑOS" (years).
+  </Accordion>
+
+  <Accordion title="grid-box6 — CV download">
+    A PDF icon that triggers a browser download of the resume.
+
+    ```tsx
+    <a
+      href="./documents/cve.pdf"
+      download="cve_juan_jose_eusebio_rodriguez.pdf"
+    >
+      <SvgPdf className="fill-icon" />
+    </a>
+    ```
+
+    The file is served from `public/documents/cve.pdf` and downloaded as `cve_juan_jose_eusebio_rodriguez.pdf`.
+  </Accordion>
+
+  <Accordion title="grid-box7 — Spotify player">
+    A static but visually animated Spotify-style widget showing the currently featured track.
+
+    ```tsx
+    <div className="box-playing">
+      <div className="playing">
+        <div className="greenline line-1"></div>
+        <div className="greenline line-2"></div>
+        <div className="greenline line-3"></div>
+        <div className="greenline line-4"></div>
+        <div className="greenline line-5"></div>
+      </div>
+    </div>
+    <div className="icon-spotify">
+      <SvgSporify />
+    </div>
+    <div className="name-music">
+      <a
+        href="https://open.spotify.com/track/2ZICF8SFI5tHttaLJKMY1X?si=02c90d36c6054cd8"
+        target="_blank"
+      >
+        <h2>False Pretense</h2>
+      </a>
+    </div>
+    <div className="song-time">
+      <p className="timetext time_now">1:31</p>
+      <div className="time">
+        <div className="elapsed"></div>
+      </div>
+      <p className="timetext time_full">2:51</p>
+    </div>
+    ```
+
+    Five `greenline` divs create a CSS-animated equalizer bar effect. The track title "False Pretense" links directly to its Spotify page. The progress bar is static, frozen at 1:31 of 2:51.
+  </Accordion>
+
+  <Accordion title="grid-box8 — Tech stack">
+    The largest box on the home page. It is divided into six sub-sections, each listing technologies as linked SVG icons sourced from the `devicons` CDN.
+
+    | Sub-section | Technologies |
+    |---|---|
+    | **Front-end** | HTML5, JavaScript, React, Redux, Angular, TypeScript, Ionic |
+    | **Estilos (Styles)** | CSS3, Sass, Bootstrap, Tailwind CSS |
+    | **Back-end** | Java, PHP, Apache Cordova |
+    | **Base de datos (Databases)** | Firebase, MySQL, SQL Server, SQLite |
+    | **Herramientas (Tools)** | Firebase, Android Studio, VS Code, Postman, Git, GitHub, Azure |
+    | **Tecnologias en practica (Learning)** | C#, Python, PostgreSQL, MongoDB |
+
+    Each icon is wrapped in an `<a>` tag pointing to the technology's official documentation, making the section interactive as well as informational.
+  </Accordion>
+
+  <Accordion title="grid-box9 — Hobbies">
+    Displays Juan José's persistent hobbies, primarily video games.
+
+    ```tsx
+    <h2>Mis pasatiempos</h2>
+    <p>
+      Son algo variados pero los que siempre han sido persistente son los video
+      juegos y si <strong>gustan platicar</strong> es{" "}
+      <strong>facil encontrarme</strong> en los siguientes:
+    </p>
+    <a href="https://store.steampowered.com/app/108600/Project_Zomboid/" target="_blank">
+      <img src="img/download.png" alt="project zomboid" />
+    </a>
+    <a href="https://playvalorant.com/es-mx/" target="_blank">
+      <img src="img/valorant.jpg" alt="valorant" />
+    </a>
+    ```
+
+    The two featured games are **Project Zomboid** (linked to its Steam page) and **Valorant** (linked to the Latin America site). Both images are served from the `public/img/` directory.
+  </Accordion>
+
+  <Accordion title="grid-box10 — Reserved">
+    This box is present in the markup but is currently empty. It serves as a structural placeholder within the CSS grid.
+
+    ```tsx
+    <div className="grid-box10"></div>
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Full tech stack reference
+
+The table below consolidates every technology icon found in `grid-box8`, grouped by category.
+
+<CardGroup cols={2}>
+  <Card title="Front-end" icon="monitor">
+    HTML5, JavaScript, React, Redux, Angular, TypeScript, Ionic
+  </Card>
+  <Card title="Styles" icon="palette">
+    CSS3, Sass, Bootstrap, Tailwind CSS
+  </Card>
+  <Card title="Back-end" icon="server">
+    Java, PHP, Apache Cordova
+  </Card>
+  <Card title="Databases" icon="database">
+    Firebase Firestore, MySQL, SQL Server, SQLite
+  </Card>
+  <Card title="Tools" icon="wrench">
+    Firebase, Android Studio, VS Code, Postman, Git, GitHub, Azure DevOps
+  </Card>
+  <Card title="Currently learning" icon="graduation-cap">
+    C#, Python, PostgreSQL, MongoDB
+  </Card>
+</CardGroup>

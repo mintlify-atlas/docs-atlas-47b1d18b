@@ -1,0 +1,138 @@
+---
+title: "PWA support — setup and configuration guide"
+description: "Explains how Progressive Web App support was added to the portfolio using vite-plugin-pwa, what autoUpdate does, and the full Firebase hosting deployment flow."
+---
+
+A Progressive Web App (PWA) is a web application that can be installed on a user's device — phone, tablet, or desktop — and behaves similarly to a native app. Key capabilities include offline caching via service workers, a home-screen icon, and automatic background updates when a new version is deployed. PWA support was added to this portfolio to make it installable and to ensure it loads reliably even on slow or interrupted connections.
+
+## Plugin installation
+
+PWA functionality is provided by [`vite-plugin-pwa`](https://vite-pwa-org.netlify.app/), a Vite plugin that generates the service worker and web app manifest automatically during the build step.
+
+```bash
+npm install -D vite-plugin-pwa
+```
+
+The plugin is listed in `package.json` as a dev dependency:
+
+```json
+"devDependencies": {
+  "vite-plugin-pwa": "^0.16.4"
+}
+```
+
+## Vite configuration
+
+The full `vite.config.ts` for this project:
+
+```ts
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
+
+export default defineConfig({
+  plugins: [react(), VitePWA({ registerType: "autoUpdate" })],
+  server: {
+    /* fs: {
+      allow: ["./public/documents"],
+    }, */
+  },
+});
+```
+
+### `registerType: "autoUpdate"`
+
+Setting `registerType` to `"autoUpdate"` instructs the service worker to skip the waiting phase and activate immediately when a new version is detected. In practice this means:
+
+- When a new build is deployed to Firebase Hosting, the service worker updates itself in the background without requiring the user to manually reload.
+- The previous cached assets are replaced automatically.
+- Users always receive the latest version of the app on their next page load or app launch.
+
+<Note>
+  The alternative value `"prompt"` would display a prompt asking the user to reload before updating. `"autoUpdate"` was chosen here for a seamless, zero-friction update experience.
+</Note>
+
+## What PWA support enables
+
+<CardGroup cols={2}>
+  <Card title="Installable" icon="download">
+    Users can add the portfolio to their home screen on Android, iOS, and desktop browsers without going through an app store.
+  </Card>
+  <Card title="Offline caching" icon="wifi">
+    The service worker caches static assets on first load. The app remains accessible even without a network connection.
+  </Card>
+  <Card title="Auto-update" icon="rotate">
+    With `registerType: "autoUpdate"`, every new Firebase Hosting deploy triggers a background service worker update.
+  </Card>
+  <Card title="Native-like UX" icon="mobile">
+    The web app manifest provides an app name, icon, and display mode so the installed app looks and feels native.
+  </Card>
+</CardGroup>
+
+<Note>
+  The PWA manifest and all required app icons are stored in the `public/` directory. Vite copies everything in `public/` to the `dist/` output folder unchanged, so manifest and icon paths resolve correctly after build.
+</Note>
+
+## Enabling PWA in a Vite project
+
+<Steps>
+  <Step title="Install the plugin">
+    Add `vite-plugin-pwa` as a dev dependency.
+
+    ```bash
+    npm install -D vite-plugin-pwa
+    ```
+  </Step>
+
+  <Step title="Configure vite.config.ts">
+    Import `VitePWA` and add it to the `plugins` array alongside the React plugin.
+
+    ```ts
+    import { defineConfig } from "vite";
+    import react from "@vitejs/plugin-react";
+    import { VitePWA } from "vite-plugin-pwa";
+
+    export default defineConfig({
+      plugins: [react(), VitePWA({ registerType: "autoUpdate" })],
+    });
+    ```
+  </Step>
+
+  <Step title="Add manifest and icons">
+    Place your `manifest.json` (or `manifest.webmanifest`) and icon files inside the `public/` directory. Vite will include them in the build output automatically.
+  </Step>
+
+  <Step title="Build for production">
+    Run the production build. The plugin generates the service worker and injects the registration script into the output HTML.
+
+    ```bash
+    npm run build
+    ```
+
+    The build command for this project is `tsc && vite build`, as defined in `package.json`.
+  </Step>
+</Steps>
+
+## Firebase + PWA deployment flow
+
+The README documents the full deployment sequence from a fresh project through to a live Firebase Hosting URL. The relevant steps after the PWA build are:
+
+```bash
+# Install Firebase tools globally (once)
+npm i firebase --save
+npm i -g firebase-tools
+
+# Build the app (generates dist/ with service worker)
+npm run build
+
+# Initialise Firebase in the project directory
+firebase init
+```
+
+During `firebase init`, select **Hosting: Configure and deploy Firebase Hosting sites** and set the public directory to `dist`. When asked whether to configure the project as a single-page app (rewrite all URLs to `/index.html`), answer **yes**. If `dist/index.html` already exists, do **not** overwrite it.
+
+<Warning>
+  Do not overwrite `dist/index.html` during `firebase init`. The Vite build generates this file and overwriting it will break the SPA routing and PWA registration.
+</Warning>
+
+For the complete step-by-step deployment instructions, refer to the project `README.md` at the repository root.

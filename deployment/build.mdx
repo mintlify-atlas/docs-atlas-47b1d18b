@@ -1,0 +1,110 @@
+---
+title: "Build the Portfolio for Production with Vite and TypeScript"
+description: "Run tsc and vite build to compile TypeScript and bundle into dist/. Covers all npm scripts, tsconfig strict mode flags, and previewing the output locally."
+---
+
+The build step transforms the source code into a static, optimized bundle ready for deployment. Running `npm run build` first runs the TypeScript compiler (`tsc`) to catch any type errors across the entire codebase, then hands off to Vite to tree-shake, minify, and bundle all assets into the `dist/` folder. The result is a set of static HTML, CSS, and JavaScript files that any static hosting provider — including Firebase Hosting — can serve directly.
+
+## Available scripts
+
+The following npm scripts are defined in `package.json`:
+
+| Script | Command | Purpose |
+|--------|---------|---------|
+| `npm run dev` | `vite` | Start the Vite development server with HMR |
+| `npm run build` | `tsc && vite build` | Type-check, then bundle for production |
+| `npm run preview` | `vite preview` | Serve the `dist/` folder locally to verify the build |
+| `npm run lint` | `eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0` | Run ESLint across all TypeScript source files |
+
+## Build walkthrough
+
+<Steps>
+  <Step title="Verify Node.js version">
+    The project requires Node.js **16.13.1 or later**. Confirm your version before proceeding:
+
+    ```bash
+    node --version
+    ```
+
+    If you need to upgrade, download the latest LTS release from [nodejs.org](https://nodejs.org).
+  </Step>
+  <Step title="Install dependencies">
+    Install all project dependencies defined in `package.json`:
+
+    ```bash
+    npm install
+    ```
+
+    This installs both `dependencies` (React, Firebase, react-router-dom) and `devDependencies` (Vite, TypeScript, ESLint, vite-plugin-pwa).
+  </Step>
+  <Step title="Run the production build">
+    Execute the build command:
+
+    ```bash
+    npm run build
+    ```
+
+    This runs two processes in sequence:
+
+    1. **`tsc`** — The TypeScript compiler checks every file in `src/` against the rules in `tsconfig.json` (strict mode, no unused locals, no unused parameters). If any type errors are found, the build stops here and nothing is bundled.
+    2. **`vite build`** — Vite bundles all modules, applies tree-shaking, minifies JS and CSS, and writes the output to `dist/`.
+  </Step>
+  <Step title="Inspect the output in dist/">
+    After a successful build, the `dist/` folder contains all the files needed for deployment:
+
+    ```
+    dist/
+    ├── index.html
+    ├── assets/
+    │   ├── index-[hash].js
+    │   └── index-[hash].css
+    └── ...
+    ```
+
+    These are the files that Firebase Hosting (or any static host) will serve to visitors.
+  </Step>
+</Steps>
+
+## Vite configuration
+
+The project's `vite.config.ts` registers two plugins — the official React plugin for JSX transforms and Fast Refresh, and `vite-plugin-pwa` for Progressive Web App support:
+
+```ts vite.config.ts
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
+
+export default defineConfig({
+  plugins: [react(), VitePWA({ registerType: "autoUpdate" })],
+  server: {
+    /* fs: {
+      allow: ["./public/documents"],
+    }, */
+  },
+});
+```
+
+`VitePWA` with `registerType: "autoUpdate"` generates a service worker that automatically refreshes itself when a new build is deployed, so visitors always receive the latest version without a manual cache clear.
+
+## TypeScript strict checking
+
+The `tsconfig.json` enables `"strict": true` along with additional linting rules:
+
+- `noUnusedLocals` — variables declared but never read cause a compile error
+- `noUnusedParameters` — function parameters that are never used cause a compile error
+- `noFallthroughCasesInSwitch` — switch cases must have explicit `break` or `return`
+- `noEmit: true` — `tsc` only type-checks; it does not emit JavaScript files (Vite handles the actual compilation)
+
+Because `tsc` runs before `vite build` in the `build` script, any type error will abort the process before a single byte is bundled.
+
+<Tip>
+  After building, run `npm run preview` to serve the `dist/` folder locally on a production-like server. This is the best way to catch routing issues, asset path problems, or PWA behavior before pushing to Firebase.
+
+  ```bash
+  npm run preview
+  ```
+</Tip>
+
+<Warning>
+  The `dist/` folder is listed in `.gitignore` and should never be committed to the repository. It is a build artifact generated on demand. Always produce a fresh build before each deployment rather than committing or reusing a stale `dist/`.
+</Warning>

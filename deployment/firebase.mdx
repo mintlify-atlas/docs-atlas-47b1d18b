@@ -1,0 +1,132 @@
+---
+title: "Deploy the Portfolio to Firebase Hosting Step by Step"
+description: "Step-by-step guide to deploying Juan José's portfolio to Firebase Hosting with SPA rewrite rules, CDN delivery, and automatic HTTPS."
+---
+
+Firebase Hosting was chosen for this portfolio because it offers a generous free tier, global CDN distribution, automatic HTTPS, and first-class support for single-page applications (SPAs). With a single `firebase deploy` command, the contents of the `dist/` folder are pushed to Firebase's edge network and made available at the project's custom domain — no server configuration required. The platform handles TLS certificates, HTTP/2, and cache headers automatically.
+
+## Firebase configuration files
+
+Two files control how Firebase interacts with the project.
+
+### firebase.json
+
+`firebase.json` tells the Firebase CLI which folder to deploy and how to handle incoming requests:
+
+```json firebase.json
+{
+  "hosting": {
+    "public": "dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
+```
+
+### .firebaserc
+
+`.firebaserc` maps the local project to a Firebase project ID in the Firebase console:
+
+```json .firebaserc
+{
+  "projects": {
+    "default": "miportafolio-3de0c"
+  }
+}
+```
+
+The `default` alias is what the CLI uses when you run `firebase deploy` without specifying a project explicitly. The value `miportafolio-3de0c` is the unique project ID assigned by Firebase when the project was created.
+
+## Deployment walkthrough
+
+<Steps>
+  <Step title="Install the Firebase CLI">
+    Install `firebase-tools` globally so the `firebase` command is available in your terminal:
+
+    ```bash
+    npm install -g firebase-tools
+    ```
+  </Step>
+  <Step title="Log in to Firebase">
+    Authenticate the CLI with your Google account:
+
+    ```bash
+    firebase login
+    ```
+
+    A browser window will open asking you to authorize the CLI. After approving, the terminal confirms the login.
+  </Step>
+  <Step title="Initialize the Firebase project">
+    From the root of the repository, run:
+
+    ```bash
+    firebase init
+    ```
+
+    The interactive prompt will walk through several questions. Select the following options:
+
+    - **Which Firebase features do you want to set up?** → `Hosting: Configure and deploy Firebase Hosting sites`
+    - **What do you want to use as your public directory?** → `dist`
+    - **Configure as a single-page app (rewrite all URLs to /index.html)?** → `Yes`
+    - **Set up automatic builds and deploys with GitHub?** → `No` (optional — skip for manual deploys)
+    - **File dist/index.html already exists. Overwrite?** → `No`
+
+    This generates `firebase.json` and `.firebaserc` (already committed in this repository, so you may skip `firebase init` if both files are present).
+  </Step>
+  <Step title="Build the project">
+    Produce a fresh production bundle before deploying:
+
+    ```bash
+    npm run build
+    ```
+
+    This compiles TypeScript and outputs all static assets to `dist/`. See the [Build guide](/deployment/build) for details.
+  </Step>
+  <Step title="Deploy to Firebase Hosting">
+    Push the contents of `dist/` to Firebase:
+
+    ```bash
+    firebase deploy
+    ```
+
+    The CLI uploads changed files, updates the CDN cache, and prints the live URL when complete.
+  </Step>
+</Steps>
+
+## SPA rewrite rule explained
+
+React Router (`react-router-dom`) handles navigation entirely in the browser using the History API. When a visitor lands directly on a deep link such as `/pages/Experience`, the browser sends that path to the server. A traditional static file server would return a 404 because there is no `pages/Experience/index.html` file on disk — only `index.html` exists at the root.
+
+The rewrite rule in `firebase.json` solves this:
+
+```json
+"rewrites": [
+  {
+    "source": "**",
+    "destination": "/index.html"
+  }
+]
+```
+
+Every request — regardless of path — is served `index.html`. Once the React application boots in the browser, React Router reads `window.location.pathname` and renders the correct route. Without this rule, refreshing any page other than `/` would return a 404 from Firebase.
+
+<Note>
+  The project includes [`vite-plugin-pwa`](https://vite-pwa-org.netlify.app/) configured with `registerType: "autoUpdate"`. This plugin generates a service worker during `npm run build` that pre-caches static assets and intercepts network requests. On Firebase Hosting, the service worker ensures the portfolio loads instantly on repeat visits and remains functional offline. When a new version is deployed, the service worker detects the update and refreshes automatically — visitors always see the latest content without clearing their browser cache.
+</Note>
+
+<Tip>
+  If you only changed front-end assets and have not modified other Firebase services (Firestore rules, Cloud Functions, etc.), use the `--only hosting` flag to skip uploading unrelated service configurations and speed up the deploy:
+
+  ```bash
+  firebase deploy --only hosting
+  ```
+</Tip>

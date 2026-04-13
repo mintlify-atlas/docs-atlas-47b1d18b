@@ -1,0 +1,49 @@
+{
+  "projectType": "frontend",
+  "projectName": "Juan José's Portfolio",
+  "projectDescription": "A personal developer portfolio built with React, TypeScript, and Vite, showcasing work experience, education, and technical skills, hosted on Firebase.",
+  "theme": "willow",
+  "primaryColor": "#8727fc",
+  "lightColor": "#8c51fc",
+  "darkColor": "#0c040c",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Overview",
+        "pages": ["introduction", "getting-started"]
+      },
+      {
+        "group": "Project Structure",
+        "pages": ["structure/architecture", "structure/components", "structure/routing", "structure/theming"]
+      },
+      {
+        "group": "Features",
+        "pages": ["features/home", "features/experience", "features/education", "features/pwa"]
+      },
+      {
+        "group": "Deployment",
+        "pages": ["deployment/build", "deployment/firebase"]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "React + TypeScript single-page application with client-side routing via react-router-dom",
+    "Light/dark theme toggle using a custom useTheme hook and CSS variables",
+    "Progressive Web App (PWA) support via vite-plugin-pwa with auto-update",
+    "Firebase Hosting deployment with SPA rewrite rules",
+    "Responsive navigation with hamburger modal for mobile screens",
+    "Reusable Card component for displaying experience and education entries with downloadable documents",
+    "Social links (Discord, GitHub, LinkedIn) embedded in the navigation",
+    "Grid-based home layout showcasing skills, tech stack, and personal info"
+  ],
+  "publicApiSurface": [
+    "Card component — displays title, role, period, description, and optional downloadable document",
+    "Nav component — responsive navigation with theme toggle and social links",
+    "SwitchToggle component — light/dark mode toggle",
+    "useTheme hook — manages theme state and applies data-theme attribute to body",
+    "Route: / — Home page with skills and tech stack grid",
+    "Route: /experience — Work experience listing",
+    "Route: /educacion — Education history",
+    "Route: /code — Code showcase (in progress)"
+  ]
+}

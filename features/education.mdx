@@ -1,0 +1,133 @@
+---
+title: "Education page — academic and course history"
+description: "Education section walkthrough: Universidad UTEL, SoloLearn, and CECyTE entries, how the parent/box grid works, and the Card props used for each institution."
+---
+
+The education page presents Juan José's academic background across three institutions, from his technical degree through to his ongoing university career. Like the experience page, it uses the shared `Card` component for each entry and lays them out in the same `parent` / `box` CSS grid structure.
+
+## Page layout
+
+The `Educacion` component wraps each entry in a grid container:
+
+```tsx
+function Educacion() {
+  return (
+    <div className="parent">
+      <div className="box">
+        <Card {/* Universidad UTEL */} />
+      </div>
+      <div className="box">
+        <Card {/* SoloLearn */} />
+      </div>
+      <div className="box">
+        <Card {/* CECyTE */} />
+      </div>
+    </div>
+  );
+}
+```
+
+The `parent` class controls the grid layout and `box` defines each entry cell, matching the same structure used in the experience page. None of the education entries include a recommendation letter, so the `document` and `download` props are omitted for all three cards.
+
+## Card component usage
+
+Education entries use the same `Card` component as the experience section (`src/components/Card.tsx`). For these entries, `document` and `download` are not passed, so no download button is rendered. The `|salto de linea|` delimiter in the `text` prop inserts a visual paragraph break (`<br /><br />`).
+
+```tsx
+interface CardProps {
+  title: string;      // Institution name, ends with " | "
+  important: string;  // Degree or course name
+  subtitle: string;   // Credential type and duration
+  text: string;       // Description; "|salto de linea|" inserts a paragraph break
+  // document and download are omitted for all education entries
+}
+```
+
+## Education entries
+
+<Steps>
+  <Step title="Universidad UTEL — Licenciatura en sistemas computacionales">
+    **Credential:** Bachelor's degree in Computer Systems (Licenciatura en sistemas computacionales)
+
+    **Status:** Currently enrolled — less than one year remaining until graduation
+
+    Juan José was able to continue his university education thanks to sponsorship from Lennken Group, his employer at the time. The degree has deepened his understanding of software engineering best practices alongside his professional work.
+
+    **Topics covered:**
+    - Clean Code practices
+    - Data analysis
+    - Best practices for framework usage in daily development
+
+    ```tsx
+    <Card
+      title="Universidad UTEL  | "
+      important="Licenciatura en sistemas computacionales"
+      subtitle="Licenciatura | La estoy cursando hasta el dia de hoy, me falta menos de un año para graduarme"
+      text="Gracias al apoyo de Lennken Group pude seguir con mis estudios y avanzar con mi carrera, en la misma
+      he aprendido las practicas de Clean Code, analisis de datos y mejor manejo de los recursos generales de
+      los frameworks que uso dia a dia"
+    />
+    ```
+  </Step>
+
+  <Step title="SoloLearn — Curso online de PHP">
+    **Credential:** Online course certificate — PHP
+
+    **Duration:** 3 months
+
+    Juan José took this course on SoloLearn to strengthen his PHP skills and perform better during his time at Factory 1 Group. A certificate was awarded on completion.
+
+    **Topics covered:**
+    - PHP language fundamentals and best practices
+
+    <Note>
+      A course certificate was obtained and is referenced in the subtitle. There is no downloadable document linked from the portfolio entry itself.
+    </Note>
+
+    ```tsx
+    <Card
+      title="SoloLearn  | "
+      important="Curso online"
+      subtitle="Curso php | 3 meses"
+      text="Principalmente tome el curso para mejorar mis practicas con el lenguaje y poder desempeñar mejor
+      mi trabajo en Factory 1. Cuento con certificado del mismo curso"
+    />
+    ```
+  </Step>
+
+  <Step title="CECyTE — Técnico Programador">
+    **Credential:** Technical professional degree (Carrera técnica) with cédula profesional and título
+
+    **Duration:** 3 years
+
+    CECyTE (Centro de Estudios Científicos y Tecnológicos del Estado) is where Juan José began his formal technical education. This foundational program introduced him to object-oriented programming and relational databases.
+
+    **Topics covered:**
+    - Object-oriented programming with **Java**
+    - Relational database management with **SQL Server**
+
+    <Note>
+      This entry represents Juan José's first professional credential. Both a cédula profesional (professional licence) and a título (degree certificate) were awarded on completion.
+    </Note>
+
+    ```tsx
+    <Card
+      title="CECyTE  | "
+      important="Tecnico programador"
+      subtitle="Carrera tecnica | 3 años"
+      text="Aqui inicie mis estudios profecionales, contando con cedula profecional y titulo.
+      |salto de linea|
+      Gracias a mi educacion aqui aprendi a manejar la programacion orientada a objetos
+      con Java, el manejo de base de datos con SqlServer"
+    />
+    ```
+  </Step>
+</Steps>
+
+## Summary
+
+| Institution | Credential | Duration | Status |
+|---|---|---|---|
+| Universidad UTEL | Licenciatura en sistemas computacionales | Ongoing | Less than 1 year to graduation |
+| SoloLearn | PHP online course | 3 months | Completed — certificate obtained |
+| CECyTE | Técnico Programador | 3 years | Completed — cédula profesional and título |

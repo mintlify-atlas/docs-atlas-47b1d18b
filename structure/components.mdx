@@ -1,0 +1,305 @@
+---
+title: "Reusable UI Components — Card, Nav, SwitchToggle and more"
+description: "Reference for every component in src/components/: Card, Nav, SwitchToggle, Avatar, Modal, and CardCode — with real TypeScript interfaces and usage examples."
+---
+
+All reusable interface elements live in `src/components/`. Each component is a self-contained `.tsx` file that handles its own internal state where needed and relies on CSS custom properties from `src/theme/var.css` for theming. The components below are consumed by the page-level functions defined in `App.tsx` and by `Nav`, which is rendered on every route inside the root `App` component.
+
+<AccordionGroup>
+
+  <Accordion title="Card — Experience and Education card">
+    `Card` is the primary content block used on the `/experience` and
+    `/educacion` routes. It renders a heading composed of a `title` and an
+    `important` substring (the latter styled with a cyan-to-purple gradient), a
+    subtitle section, a body paragraph, and — when provided — a downloadable
+    document snippet styled to look like a code block.
+
+    **TypeScript interface**
+
+    ```ts
+    interface CardProps {
+      title: string;
+      important: string;
+      subtitle: string;
+      text: string;
+      document?: string;
+      download?: string;
+    }
+    ```
+
+    **Prop reference**
+
+    | Prop        | Type     | Required | Description                                                                                   |
+    | ----------- | -------- | -------- | --------------------------------------------------------------------------------------------- |
+    | `title`     | `string` | Yes      | The primary label, e.g. the company or institution name including a trailing separator.       |
+    | `important` | `string` | Yes      | The role or degree title; rendered with a gradient text style next to `title`.                |
+    | `subtitle`  | `string` | Yes      | Duration and date range; supports inline `<strong>` HTML via `dangerouslySetInnerHTML`.       |
+    | `text`      | `string` | Yes      | Body description. Use the literal string `\|salto de linea\|` as a paragraph break delimiter. |
+    | `document`  | `string` | No       | Label shown inside the code-snippet download block (e.g. `"Carta de recomendacion"`).        |
+    | `download`  | `string` | No       | Path to the file opened in a new tab when the download button is clicked.                     |
+
+    <Note>
+      The `text` prop uses a custom delimiter — the literal string `|salto de linea|` — to insert `<br /><br />` paragraph breaks. This avoids passing raw HTML to the body text.
+    </Note>
+
+    **Usage example**
+
+    ```tsx
+    <Card
+      title="Lennken Group | "
+      important="Desarrollador Movil Jr."
+      subtitle="1 año 10 meses | del 17 de agosto del 2021 al 24 de mayo del 2023"
+      text="Junto con un equipo de desarrollo actualizamos un sistema ya existente.|salto de linea|Principalmente me encargue de los estilos adaptables."
+      document="Carta de recomendacion"
+      download="./documents/carta_de_recomendacion_lennkengroup.pdf"
+    />
+    ```
+
+    **Internal behaviour**
+
+    - `renderText()` splits `text` on `|salto de linea|` and inserts `<br /><br />` between each segment using `React.Fragment`.
+    - `renderSubtitle()` renders the `subtitle` string via `dangerouslySetInnerHTML` so that any embedded `<strong>` tags are honoured.
+    - When `document` is provided, a `div.code-snippet` is rendered containing the label, a copy/download button, and a transient `¡Copiado!` confirmation. The button calls `window.open(download, '_blank')`.
+    - The download success indicator is reset via `onMouseLeave` on the snippet container.
+  </Accordion>
+
+  <Accordion title="Nav — Site navigation bar">
+    `Nav` is the fixed top navigation bar rendered unconditionally inside the
+    `<header>` of the root `App` component, so it persists across all routes. It
+    uses a single piece of local state — `modalVisible: boolean` — toggled by
+    `toggleModal()`.
+
+    **What it renders**
+
+    The nav has two distinct layouts that switch at the 1100 px breakpoint
+    (controlled by the `.menue-no-modal` and `.icon-modal` CSS rules in
+    `App.css`):
+
+    <Tabs>
+      <Tab title="Desktop (≥ 1100 px)">
+        - **Home icon** (`<Home />` SVG) linked to `/` via `<Link>`.
+        - **Nav links**: Experiencia → `/experience`, Educacion → `/educacion`,
+          Code → `/code`.
+        - **Social icons**: Discord, GitHub, LinkedIn — each opening in a new tab.
+        - **Vertical separator** (`<hr>`) and a `<SwitchToggle />` component.
+
+        ```tsx
+        <div className="menue-no-modal">
+          <li><Link className="btn" to="/experience">Experiencia</Link></li>
+          <li><Link className="btn" to="/educacion">Educacion</Link></li>
+          <li><Link className="btn" to="/code">Code</Link></li>
+          {/* social icons … */}
+          <li className="end"><SwitchToggle /></li>
+        </div>
+        ```
+      </Tab>
+      <Tab title="Mobile (< 1100 px)">
+        - **Home icon** linked to `/`.
+        - **Hamburger button** — a checkbox-driven `<SvgHamburger />` label
+          that calls `toggleModal()` on click.
+        - **Full-screen modal** (`.modal.show` when `modalVisible === true`)
+          containing: two nav links (Experiencia, Proyectos), the `<SwitchToggle
+          />`, and the three social icons.
+
+        ```tsx
+        <li className="end icon-modal">
+          <input type="checkbox" id="modal-toggle" onClick={toggleModal} />
+          <label className="hamburger" htmlFor="modal-toggle">
+            <SvgHamburger />
+          </label>
+          <div id="modal" className={`modal ${modalVisible ? "show" : ""}`}>
+            {/* nav links, SwitchToggle, social icons */}
+          </div>
+        </li>
+        ```
+      </Tab>
+    </Tabs>
+
+    The nav also listens to the window `scroll` event in `App` (not inside
+    `Nav`) and adds the `.with-border` class to `.menu` once the page scrolls
+    past 0 px, giving the bar a visible bottom border and a background fill.
+  </Accordion>
+
+  <Accordion title="SwitchToggle — Light / dark theme toggle">
+    `SwitchToggle` is a styled checkbox-based toggle that switches the
+    application between light and dark themes. It is rendered in both the
+    desktop nav and the mobile modal.
+
+    **Source**
+
+    ```tsx
+    export const SwitchToggle = () => {
+      const [theme, handleChange] = useTheme('dark');
+      return (
+        <div className="container-switch">
+          <label className="switch">
+            <input
+              className="checkbox"
+              type="checkbox"
+              onChange={handleChange}
+              checked={theme === 'dark'}
+            />
+            <span className="slider">
+              <SvgSun />
+              <SvgMoon />
+            </span>
+          </label>
+        </div>
+      );
+    };
+    ```
+
+    - Calls `useTheme('dark')` — the application starts in dark mode.
+    - The hidden checkbox drives CSS transitions in `App.css`: when checked, the
+      sun icon fades out (`slideAndFade` animation) and the moon icon becomes
+      visible; the slider knob translates right via `transform: translateX(1.4em)`.
+    - `onChange` is wired to `handleChange` from `useTheme`, which updates the
+      theme state and applies `data-theme` to `document.body`.
+
+    See the [Theming](/structure/theming) page for the full `useTheme` hook
+    implementation.
+  </Accordion>
+
+  <Accordion title="Avatar — Profile image">
+    `Avatar` renders a blurred profile image inside a positioned container. It
+    accepts a URL and an alt string through a typed props interface.
+
+    **TypeScript interface**
+
+    ```ts
+    interface AvatarProps {
+      url: string;
+      alt: string;
+    }
+    ```
+
+    **Source**
+
+    ```tsx
+    const Avatar: React.FC<AvatarProps> = ({ url, alt }) => {
+      return (
+        <div className="img-avatar">
+          <img className="avatar" src={url} alt={alt} />
+        </div>
+      );
+    };
+    ```
+
+    The `.avatar` CSS class applies `filter: blur(3px)` and a fixed width of
+    `30rem` on desktop, shrinking to `5rem` on viewports narrower than 768 px.
+    The container `.img-avatar` is `position: absolute` and offset with margin
+    to sit as a decorative background element behind other content.
+  </Accordion>
+
+  <Accordion title="Modal — Standalone hamburger modal">
+    `Modal` is a standalone component that encapsulates the hamburger-button +
+    full-screen overlay pattern. It manages its own `modalVisible` boolean state
+    via `useState`.
+
+    **Source**
+
+    ```tsx
+    const Modal = () => {
+      const [modalVisible, setModalVisible] = useState(false);
+
+      const toggleModal = () => {
+        setModalVisible((prevModalVisible) => !prevModalVisible);
+      };
+
+      return (
+        <div>
+          <input type="checkbox" id="modal-toggle" onClick={toggleModal} />
+          <label className="hamburger" htmlFor="modal-toggle">
+            <SvgHamburger />
+          </label>
+          <div id="modal" className={`modal ${modalVisible ? 'show' : ''}`}>
+            <div className="modal-content">
+              {/* slot for modal body content */}
+            </div>
+          </div>
+        </div>
+      );
+    };
+    ```
+
+    <Info>
+      `Nav` currently implements its own inline version of this modal pattern
+      rather than consuming the `Modal` component directly. `Modal` exists as a
+      reusable primitive available for future use.
+    </Info>
+
+    The overlay visibility is driven by toggling the `.show` CSS class, which
+    flips `opacity` from `0` to `1` and enables `pointer-events` via a
+    `0.3s ease-out` transition.
+  </Accordion>
+
+  <Accordion title="CardCode — Copyable code snippet">
+    `CodeCodeSnippet` (exported from `card-code.tsx`) renders a styled code
+    block with a clipboard copy button. It is designed for displaying terminal
+    or CLI snippets with keyword highlighting.
+
+    **Source**
+
+    ```tsx
+    const CodeCodeSnippet = ({ code }: any) => {
+      const codeRef: any = useRef(null);
+      const [copySuccess, setCopySuccess] = useState(false);
+
+      const handleCopyClick = () => {
+        const codeElement = codeRef.current;
+        const codeText = codeElement.innerText;
+        navigator.clipboard.writeText(codeText)
+          .then(() => { setCopySuccess(true); })
+          .catch((error) => { console.error('Error copying text to clipboard:', error); });
+      };
+
+      const handleMouseLeave = () => { setCopySuccess(false); };
+
+      const renderCode = () => {
+        const keywords = ["npm", "vite", "ionic"];
+        const words = code.split(/\s+/);
+        return words.map((word: any, index: any) => {
+          if (keywords.includes(word)) {
+            return <span key={index} className="keywords-code">{word}</span>;
+          }
+          return " " + word;
+        });
+      };
+
+      return (
+        <div className="code-snippet" onMouseLeave={handleMouseLeave}>
+          <pre className="code-text">
+            <code typeof="javascript" ref={codeRef}>
+              {renderCode()}
+            </code>
+            <button className="copy-button" onClick={handleCopyClick}>
+              <SvgDocs />
+            </button>
+            {copySuccess && <div className="copy-success">¡Copiado!</div>}
+          </pre>
+        </div>
+      );
+    };
+    ```
+
+    **Behaviour details**
+
+    - Accepts a single `code` prop (string) containing the snippet text.
+    - Splits the code on whitespace and wraps any word matching `["npm", "vite",
+      "ionic"]` in a `<span className="keywords-code">` which is coloured
+      `#bebe29` (yellow) in `App.css`.
+    - The copy button is hidden by default (`opacity: 0`) and becomes visible on
+      hover via `.code-snippet:hover .copy-button { opacity: 1 }`.
+    - Uses `navigator.clipboard.writeText` to copy the raw inner text of the
+      `<code>` element.
+    - A `¡Copiado!` tooltip appears after a successful copy and resets when the
+      mouse leaves the snippet container.
+
+    **Usage example**
+
+    ```tsx
+    <CodeCodeSnippet code="npm create vite@latest my-app -- --template react-ts" />
+    ```
+  </Accordion>
+
+</AccordionGroup>

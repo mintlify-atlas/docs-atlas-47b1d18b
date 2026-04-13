@@ -1,0 +1,116 @@
+---
+title: "Getting Started with Juan José's Portfolio"
+description: "Set up the portfolio project locally in five steps: clone the repo, install dependencies, configure environment variables, start Vite, and open the app."
+---
+
+This guide walks you through running the portfolio on your own machine. The project uses Vite as its development server, so the feedback loop is fast and the setup is straightforward. You will need Node.js and npm installed before you begin.
+
+<Tip>
+  The README specifies Node.js **16.13.1 or later**. Run `node -v` to confirm your version before proceeding. Using an older version may cause Vite or the PWA plugin to behave unexpectedly.
+</Tip>
+
+## Setup
+
+<Steps>
+  <Step title="Clone the repository">
+    Download the source code from GitHub:
+
+    ```bash
+    git clone https://github.com/AresNative/portafolio.git
+    cd portafolio
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    Install all runtime and development dependencies:
+
+    <CodeGroup>
+
+    ```bash npm
+    npm install
+    ```
+
+    ```bash yarn
+    yarn install
+    ```
+
+    ```bash pnpm
+    pnpm install
+    ```
+
+    </CodeGroup>
+
+    This installs React 18, TypeScript, Vite, react-router-dom, firebase, and vite-plugin-pwa, among other packages defined in `package.json`.
+  </Step>
+
+  <Step title="Configure environment variables">
+    The project connects to Firebase. If you plan to use your own Firebase project, create a `.env` file at the project root and add your Firebase configuration values. The variable names used in this project are:
+
+    ```bash .env
+    VITE_APP_FB_APIKEY=your_api_key
+    VITE_APP_FB_AUTHDOMAIN=your_project.firebaseapp.com
+    VITE_APP_FB_PROJECTID=your_project_id
+    VITE_APP_FB_STORAGEBUCKET=your_project.appspot.com
+    VITE_APP_FB_MESSAGINGSENDERID=your_sender_id
+    VITE_APP_FB_APPID=your_app_id
+    VITE_APP_FB_MEASUREMENTID=your_measurement_id
+    ```
+
+    <Note>
+      If you only want to run the UI locally without Firebase services, you can skip this step. The routing and static content will work without a Firebase connection.
+    </Note>
+  </Step>
+
+  <Step title="Start the development server">
+    Run the Vite dev server:
+
+    ```bash
+    npm run dev
+    ```
+
+    Vite starts a local server with hot module replacement. The terminal output shows the address when the server is ready.
+  </Step>
+
+  <Step title="Open the app in your browser">
+    Navigate to the local address printed by Vite:
+
+    ```
+    http://localhost:5173
+    ```
+
+    The app loads the home page. Use the navigation bar to visit the other routes.
+  </Step>
+</Steps>
+
+## Available routes
+
+The app registers the following client-side routes via react-router-dom:
+
+| Route | Page |
+|-------|------|
+| `/` | Home — personal introduction, skills, and contact links |
+| `/experience` | Work experience history |
+| `/educacion` | Education and certifications |
+| `/code` | Code projects section |
+
+Any path not matched by these routes renders the custom 404 page.
+
+## Build scripts
+
+The following scripts are defined in `package.json`:
+
+```bash
+# Start the Vite development server
+npm run dev
+
+# Type-check with tsc and produce a production build in /dist
+npm run build
+
+# Preview the production build locally
+npm run preview
+
+# Run ESLint on all TypeScript source files
+npm run lint
+```
+
+The `build` script runs TypeScript compilation (`tsc`) before Vite bundles the output, so type errors will stop the build. The production output is written to the `dist/` directory, which is the public directory used by Firebase Hosting.

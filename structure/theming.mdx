@@ -1,0 +1,250 @@
+---
+title: "Light and Dark Theme System — CSS Variables and useTheme"
+description: "CSS custom properties, the useTheme hook, and SwitchToggle wiring that power light and dark mode in Juan José's Portfolio — every variable documented."
+---
+
+The portfolio implements theming entirely through **CSS custom properties** (CSS variables) and a single custom React hook. There is no third-party theming library involved. The active theme is communicated to the stylesheet by writing a `data-theme` attribute on `document.body`; a CSS attribute selector then overrides the default variable values with the dark-mode equivalents. This approach keeps theme-switching instant — there is no class toggling, no re-render of the component tree for style changes, and no flash of unstyled content on load because the initial theme is applied synchronously by the hook.
+
+## CSS custom properties — var.css
+
+`src/theme/var.css` is the single source of truth for every colour and surface value used in the application. It is imported at the top of `src/index.css` so all variables are available globally.
+
+```css
+/* src/theme/var.css */
+
+:root {
+    --background: #fff;
+    --background-card: #f6f6f7;
+    --border-color: #f9f9f9;
+
+    --hover: #191c1f8c;
+    --hover-input: #a9adfadd;
+    --hover-button: #646cff;
+    --hover-icon: #3c3c43;
+
+    --text-primary: #0f0f0f;
+    --text-secondary: #757576;
+
+    --border: #1f1e1e;
+    --shadow: #00000048;
+    /* switch */
+    --switch-btn-bg: #fff;
+    --switch-border-color: #3c3c434a;
+    --switch-icon-color: #0f0f0f;
+    --switch-bg-color: #f6f6f7;
+    /* switch */
+    --menu-border-bg: #e6e6e6;
+}
+
+
+[data-theme='dark'] {
+    --background: #1e1e20;
+    --background-card: #252529;
+    --border-color: #202023;
+
+    --hover: #ddddddab;
+    --hover-input: #646cff;
+    --hover-button: #a9adfadd;
+    --hover-icon: #fffff5db;
+
+    --text-primary: #f2f2f2;
+    --text-secondary: #a7a4a4;
+
+    --border: #696969;
+    --shadow: #ffffff1b;
+    /* switch */
+    --switch-btn-bg: #000;
+    --switch-border-color: #525259ad;
+    --switch-icon-color: #f2f2f2;
+    --switch-bg-color: #313136;
+    /* switch */
+    --menu-border-bg: #000;
+}
+```
+
+## CSS variable reference
+
+<AccordionGroup>
+  <Accordion title="Backgrounds and surfaces">
+    | Variable             | Light value  | Dark value   | Used for                                              |
+    | -------------------- | ------------ | ------------ | ----------------------------------------------------- |
+    | `--background`       | `#fff`       | `#1e1e20`    | `body` background, modal overlay fill, nav fill on scroll |
+    | `--background-card`  | `#f6f6f7`    | `#252529`    | Card component background, scrollbar track, grid-box8 and grid-box9 |
+    | `--border-color`     | `#f9f9f9`    | `#202023`    | Card borders, grid-box borders, code-snippet border   |
+  </Accordion>
+
+  <Accordion title="Interactive states">
+    | Variable          | Light value    | Dark value     | Used for                                    |
+    | ----------------- | -------------- | -------------- | ------------------------------------------- |
+    | `--hover`         | `#191c1f8c`    | `#ddddddab`    | Switch border on hover                      |
+    | `--hover-input`   | `#a9adfadd`    | `#646cff`      | Input focus indicator                       |
+    | `--hover-button`  | `#646cff`      | `#a9adfadd`    | Nav link hover text colour                  |
+    | `--hover-icon`    | `#3c3c43`      | `#fffff5db`    | SVG fill/stroke on icon hover               |
+  </Accordion>
+
+  <Accordion title="Typography">
+    | Variable           | Light value | Dark value  | Used for                              |
+    | ------------------ | ----------- | ----------- | ------------------------------------- |
+    | `--text-primary`   | `#0f0f0f`   | `#f2f2f2`   | `body` colour, nav links, card text   |
+    | `--text-secondary` | `#757576`   | `#a7a4a4`   | Card subtitle, code-snippet text      |
+  </Accordion>
+
+  <Accordion title="Borders and shadows">
+    | Variable   | Light value  | Dark value   | Used for                              |
+    | ---------- | ------------ | ------------ | ------------------------------------- |
+    | `--border` | `#1f1e1e`    | `#696969`    | General border accent                 |
+    | `--shadow` | `#00000048`  | `#ffffff1b`  | Card box-shadow layers                |
+  </Accordion>
+
+  <Accordion title="Switch toggle">
+    These variables are scoped to the `SwitchToggle` component styles in
+    `App.css`.
+
+    | Variable                | Light value   | Dark value    | Used for                                     |
+    | ----------------------- | ------------- | ------------- | -------------------------------------------- |
+    | `--switch-btn-bg`       | `#fff`        | `#000`        | The sliding knob inside the toggle           |
+    | `--switch-border-color` | `#3c3c434a`   | `#525259ad`   | Toggle pill border (default state)           |
+    | `--switch-icon-color`   | `#0f0f0f`     | `#f2f2f2`     | Sun and moon SVG stroke/fill                 |
+    | `--switch-bg-color`     | `#f6f6f7`     | `#313136`     | Toggle pill background                       |
+  </Accordion>
+
+  <Accordion title="Navigation">
+    | Variable           | Light value | Dark value | Used for                                               |
+    | ------------------ | ----------- | ---------- | ------------------------------------------------------ |
+    | `--menu-border-bg` | `#e6e6e6`   | `#000`     | Nav bar bottom border and background when scrolled     |
+  </Accordion>
+</AccordionGroup>
+
+## The useTheme hook
+
+`src/hooks/useTheme.ts` is the only custom hook in the project. It owns the theme state and syncs it to the DOM on every change via `useEffect`.
+
+```ts
+// src/hooks/useTheme.ts
+import { useEffect, useState } from "react";
+
+type ChangeEvent = React.ChangeEvent<HTMLInputElement>;
+
+type Theme = "light" | "dark";
+
+type useThemeReturn = [string, (e: ChangeEvent) => void];
+
+export const useTheme = (initialTheme: Theme): useThemeReturn => {
+  const [theme, setTheme] = useState<Theme>(initialTheme);
+
+  const handleChange = (e: ChangeEvent) =>
+    setTheme(e.target.checked ? "dark" : "light");
+
+  useEffect(() => {
+    document.body.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  return [theme, handleChange];
+};
+```
+
+**How it works step by step**
+
+<Steps>
+  <Step title="Initialise state">
+    `useState<Theme>(initialTheme)` creates a state variable typed to the
+    `"light" | "dark"` union. `SwitchToggle` calls `useTheme('dark')`, so
+    the application starts in dark mode.
+  </Step>
+  <Step title="Handle change events">
+    `handleChange` receives a `React.ChangeEvent<HTMLInputElement>` from the
+    checkbox and maps `e.target.checked` to the theme string:
+    `checked === true` → `"dark"`, `checked === false` → `"light"`.
+  </Step>
+  <Step title="Sync to document.body">
+    The `useEffect` runs after every render in which `theme` changes and calls
+    `document.body.setAttribute("data-theme", theme)`. This is what triggers
+    the CSS `[data-theme='dark']` selector in `var.css`, swapping all custom
+    properties atomically.
+  </Step>
+  <Step title="Return the tuple">
+    The hook returns `[theme, handleChange]`. The current `theme` string is used
+    by `SwitchToggle` to keep the checkbox `checked` attribute in sync with
+    state (`checked={theme === 'dark'}`).
+  </Step>
+</Steps>
+
+## SwitchToggle — wiring to useTheme
+
+`SwitchToggle` is the only consumer of `useTheme`. The toggle is intentionally kept as a thin presentational shell; all the logic lives in the hook.
+
+```tsx
+// src/components/Switch-toggle.tsx
+import { SvgMoon } from "../assets/moon";
+import SvgSun from "../assets/sun";
+import { useTheme } from "../hooks/useTheme";
+
+export const SwitchToggle = () => {
+  const [theme, handleChange] = useTheme('dark');
+  return (
+    <div className="container-switch">
+      <label className="switch">
+        <input
+          className="checkbox"
+          type="checkbox"
+          onChange={handleChange}
+          checked={theme === 'dark'}
+        />
+        <span className="slider">
+          <SvgSun />
+          <SvgMoon />
+        </span>
+      </label>
+    </div>
+  );
+};
+```
+
+The CSS animations in `App.css` respond to the checkbox state, not to JavaScript. When the checkbox is checked:
+- The slider knob translates right: `transform: translateX(1.4em)`.
+- The sun icon plays the `slideAndFade` keyframe animation (opacity 1 → 0).
+- The moon icon becomes visible: `opacity: 1`.
+
+## data-theme flow
+
+```
+User clicks toggle
+  └─ onChange fires handleChange(e)
+       └─ setTheme("light" | "dark")
+            └─ useEffect runs
+                 └─ document.body.setAttribute("data-theme", theme)
+                      └─ CSS [data-theme='dark'] activates / deactivates
+                           └─ All --custom-properties swap values
+                                └─ Every element using a var() updates instantly
+```
+
+<Tip>
+  Because the CSS variables cascade from `document.body`, adding
+  `data-theme="dark"` to the `<body>` element in your HTML file will set dark
+  mode as the initial server-rendered state — useful if you ever add
+  server-side rendering or want to match the OS preference before React
+  hydrates.
+</Tip>
+
+## Global styles that consume the variables
+
+`src/index.css` imports `var.css` and applies two variables immediately at the body level:
+
+```css
+@import url('./theme/var.css');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+    background-color: var(--background);
+    color: var(--text-primary);
+    transition: all .5s ease-in-out;
+}
+```
+
+The `transition: all .5s ease-in-out` on `body` is what produces the smooth animated crossfade between themes when `data-theme` changes — every inherited property, including `background-color` and `color`, transitions over half a second.

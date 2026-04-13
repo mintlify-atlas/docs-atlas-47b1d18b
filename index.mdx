@@ -1,97 +1,40 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Juan José's Portfolio: React Developer Showcase"
+description: "Explore the source, structure, and deployment of Juan José's personal developer portfolio — a React + TypeScript SPA built with Vite and hosted on Firebase."
 ---
 
-## Setting up
+Juan José's portfolio is a React and TypeScript single-page application that showcases 4+ years of front-end development experience, a curated tech stack, work history, and education — all built with Vite and deployed to Firebase Hosting with PWA support.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Introduction" icon="house" href="/introduction">
+    Learn what this portfolio is, what technologies power it, and how it is organized.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Getting started" icon="rocket" href="/getting-started">
+    Clone the repo, install dependencies, and run the dev server in minutes.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Project structure" icon="folder-tree" href="/structure/architecture">
+    Understand the file layout, component hierarchy, and routing model.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Deployment" icon="cloud" href="/deployment/firebase">
+    Build the project and deploy it to Firebase Hosting step by step.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What's inside
 
-Everything you need to create world-class documentation.
+This documentation covers every aspect of the portfolio codebase so you can understand, fork, and extend it.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="Components" icon="puzzle-piece" href="/structure/components">
+    Reusable React components: Card, Nav, SwitchToggle, Modal, and Avatar.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Theming" icon="palette" href="/structure/theming">
+    Light and dark mode via CSS custom properties and the useTheme hook.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Experience page" icon="briefcase" href="/features/experience">
+    Work history entries rendered with the Card component and downloadable references.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="PWA support" icon="mobile" href="/features/pwa">
+    Progressive Web App configuration with auto-update via vite-plugin-pwa.
   </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+</CardGroup>

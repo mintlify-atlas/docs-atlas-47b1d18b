@@ -1,0 +1,147 @@
+---
+title: "Project Architecture and Folder Structure"
+description: "An overview of the file and folder layout for Juan José's Portfolio — a React, TypeScript, and Vite SPA with Firebase hosting and PWA support."
+---
+
+The portfolio is a single-page application built with **React 18**, **TypeScript 5**, and **Vite 4**. All client-side routing is handled by `react-router-dom` v6, Firebase is used as the hosting platform, and `vite-plugin-pwa` adds progressive web app capabilities. The project keeps a flat, purpose-driven directory layout: source code lives entirely inside `src/`, static assets served as-is live in `public/`, and configuration files sit at the repository root.
+
+## Directory tree
+
+```bash
+portafolio/
+├── public/                  # Static assets served verbatim by Vite
+│   ├── documents/           # Downloadable PDFs (CV, recommendation letters)
+│   ├── img/                 # Static images (e.g., game covers, coding GIF)
+│   └── vite.svg             # Vite default favicon placeholder
+│
+├── src/                     # All application source code
+│   ├── assets/              # Inline SVG icon components
+│   ├── components/          # Reusable React UI components
+│   ├── hooks/               # Custom React hooks
+│   ├── theme/               # CSS custom property definitions
+│   ├── App.css              # Layout, grid, and component-level styles
+│   ├── App.tsx              # Root component — route definitions and page components
+│   ├── index.css            # Global reset and body styles
+│   ├── main.tsx             # Application entry point (ReactDOM.createRoot)
+│   └── vite-env.d.ts        # Vite client type declarations
+│
+├── .env                     # Environment variables (Firebase config, not committed)
+├── .eslintrc.cjs            # ESLint configuration (TypeScript + React rules)
+├── .firebaserc              # Firebase project alias
+├── firebase.json            # Firebase hosting configuration
+├── index.html               # HTML shell — Vite injects the bundle here
+├── package.json             # Dependencies and npm scripts
+├── tsconfig.json            # TypeScript compiler options for src/
+├── tsconfig.node.json       # TypeScript options for Vite config files
+└── vite.config.ts           # Vite build configuration with React and PWA plugins
+```
+
+## Top-level directories and key files
+
+<AccordionGroup>
+  <Accordion title="src/ — Application source">
+    This is the only directory Vite compiles. Everything that ends up in the
+    production bundle originates here. The sub-folder breakdown is described in
+    the sections below.
+  </Accordion>
+
+  <Accordion title="public/ — Static assets">
+    Files placed here are copied to the build output unchanged and served at
+    the root URL. The portfolio uses this for:
+
+    - **`documents/`** — PDF files (CV and recommendation letters) that the
+      `Card` component links to via the `download` prop.
+    - **`img/`** — Game cover images and the animated coding GIF used in the
+      home grid layout.
+
+    Because Vite does not process these files, they can be referenced with
+    absolute paths like `/img/valorant.jpg` directly inside JSX.
+  </Accordion>
+
+  <Accordion title="index.html — HTML entry point">
+    Vite uses `index.html` as the build entry, not a JavaScript file. The file
+    contains a single `<div id="root">` element; `main.tsx` mounts the React
+    tree into it via `ReactDOM.createRoot`.
+  </Accordion>
+
+  <Accordion title="vite.config.ts — Build configuration">
+    Vite is configured with two plugins:
+
+    ```ts
+    import { defineConfig } from "vite";
+    import react from "@vitejs/plugin-react";
+    import { VitePWA } from "vite-plugin-pwa";
+
+    export default defineConfig({
+      plugins: [react(), VitePWA({ registerType: "autoUpdate" })],
+    });
+    ```
+
+    - **`@vitejs/plugin-react`** — enables JSX fast-refresh during development.
+    - **`vite-plugin-pwa`** with `registerType: "autoUpdate"` — generates a
+      service worker that automatically updates the cached app shell when a new
+      build is deployed.
+  </Accordion>
+
+  <Accordion title="firebase.json and .firebaserc — Hosting">
+    The portfolio is deployed to Firebase Hosting. `firebase.json` defines the
+    public directory and rewrite rules (all paths fall back to `index.html` so
+    the client-side router handles navigation). `.firebaserc` maps the project
+    alias to the Firebase project ID.
+  </Accordion>
+</AccordionGroup>
+
+## src/ sub-folder breakdown
+
+<CardGroup cols={2}>
+  <Card title="components/" icon="puzzle-piece">
+    Reusable UI components consumed across multiple pages: `Card`, `Nav`,
+    `SwitchToggle`, `Avatar`, `Modal`, and `CardCode`. Each component lives in
+    its own file. See the [Components](/structure/components) page for full
+    details.
+  </Card>
+  <Card title="hooks/" icon="hook">
+    Custom React hooks that encapsulate stateful logic. Currently contains a
+    single hook, `useTheme`, which manages the light/dark theme and syncs it to
+    `document.body`. See [Theming](/structure/theming) for details.
+  </Card>
+  <Card title="assets/" icon="image">
+    Inline SVG components exported from `.tsx` files. Using inline SVGs instead
+    of `<img>` tags allows the icon fill and stroke colors to be driven by CSS
+    custom properties, so they respond correctly to theme changes. Icons
+    include: `discord`, `github`, `linkedin`, `hamburger`, `home`, `mail`,
+    `pdf`, `docs`, `moon`, `sun`, and `spotify`.
+  </Card>
+  <Card title="theme/" icon="palette">
+    A single file, `var.css`, that defines all CSS custom properties for both
+    the light (`:root`) and dark (`[data-theme='dark']`) themes. It is imported
+    at the top of `index.css` so the variables are available globally. See
+    [Theming](/structure/theming) for the full variable listing.
+  </Card>
+</CardGroup>
+
+## TypeScript configuration
+
+The project uses two `tsconfig` files to separate concerns:
+
+- **`tsconfig.json`** targets `src/` and is used by the TypeScript compiler
+  during the production build (`tsc && vite build`). It enables strict mode and
+  the `react-jsx` transform.
+- **`tsconfig.node.json`** targets the Vite configuration file
+  (`vite.config.ts`) and runs in a Node.js context, so it uses different
+  module and lib settings.
+
+<Note>
+  The build script in `package.json` is `tsc && vite build`, meaning TypeScript
+  type-checking runs first and a type error will abort the build before any
+  bundling happens.
+</Note>
+
+## npm scripts
+
+| Script      | Command                                              | Purpose                                      |
+| ----------- | ---------------------------------------------------- | -------------------------------------------- |
+| `dev`       | `vite`                                               | Start the dev server with HMR on port 5173   |
+| `build`     | `tsc && vite build`                                  | Type-check, then produce a production bundle |
+| `lint`      | `eslint src --ext ts,tsx --max-warnings 0`           | Enforce lint rules; fails on any warning     |
+| `preview`   | `vite preview`                                       | Serve the production build locally           |
